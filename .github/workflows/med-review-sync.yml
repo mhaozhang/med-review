@@ -1,0 +1,48 @@
+name: Sync med-review to Oracle
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/med-review-sync.yml'
+  workflow_dispatch:
+  schedule:
+    # 每天北京时间 11:00（UTC 03:00）兜底跑一次
+    - cron: '0 3 * * *'
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.ORACLE_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ vars.ORACLE_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Test connection
+        run: |
+          ssh -o BatchMode=yes -o ConnectTimeout=20 opc@"${{ vars.ORACLE_HOST }}" 'echo CONNECT_OK; hostname'
+
+      - name: Sync to Oracle
+        run: |
+          ssh -o BatchMode=yes -o ConnectTimeout=20 opc@"${{ vars.ORACLE_HOST }}" \
+            "mkdir -p /home/opc/site/med-review"
+          rsync -avz --delete \
+            --exclude '.git' \
+            --exclude '.DS_Store' \
+            -e "ssh -o BatchMode=yes -o ConnectTimeout=20" \
+            ./ opc@"${{ vars.ORACLE_HOST }}":/home/opc/site/med-review/
+
+      - name: Verify remote
+        run: |
+          ssh -o BatchMode=yes opc@"${{ vars.ORACLE_HOST }}" \
+            'echo "--- med-review ---"; ls -1 /home/opc/site/med-review;
+             echo "--- index md5 ---"; md5sum /home/opc/site/med-review/index.html;
+             echo "--- disk ---"; df -h /home/opc | tail -1'
