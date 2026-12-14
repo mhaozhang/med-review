@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>医考记忆站 · 生理 / 生化 / 中药 / 内经</title>
+<meta name="description" content="332 道重点题的遮答案自测、随机抽题、错题本与间隔复习。">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="医考记忆站">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='serif'%3E背%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">背</span>
+    <div class="brand-text">
+      <h1>医考记忆站</h1>
+      <p>生理 · 生化 · 中药 · 内经</p>
+    </div>
+  </div>
+
+  <div class="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+    <input id="search" type="search" placeholder="搜索题目或答案…" autocomplete="off" aria-label="搜索题目或答案">
+    <kbd>/</kbd>
+  </div>
+
+  <div class="top-actions">
+    <button id="themeBtn" class="icon-btn" title="切换深浅色" aria-label="切换深浅色">◐</button>
+    <button id="exportBtn" class="ghost-btn" title="导出复习进度">导出</button>
+    <label class="ghost-btn" for="importFile" title="导入复习进度">导入</label>
+    <input id="importFile" type="file" accept="application/json,.json" hidden>
+  </div>
+</header>
+
+<nav id="subjectTabs" class="subjects" aria-label="科目"></nav>
+
+<main class="layout">
+  <aside class="sidebar">
+    <section class="panel">
+      <div class="panel-head"><span>复习模式</span></div>
+      <div id="modes" class="modes" role="group" aria-label="复习模式"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><span>章节</span><em id="chapterCount"></em></div>
+      <div id="chapters" class="chapters"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><span>本机进度</span></div>
+      <div class="stat-grid">
+        <div class="stat"><b id="statMastered">0</b><span>已掌握</span></div>
+        <div class="stat"><b id="statDue">0</b><span>待复习</span></div>
+        <div class="stat"><b id="statNew">0</b><span>未练过</span></div>
+        <div class="stat"><b id="statRate">—</b><span>正确率</span></div>
+      </div>
+      <div class="stat-bar"><i id="statBar"></i></div>
+      <button id="resetBtn" class="link-danger">重置本机进度</button>
+    </section>
+  </aside>
+
+  <section class="stage">
+    <div class="mobile-controls">
+      <select id="mMode" aria-label="复习模式"></select>
+      <select id="mChapter" aria-label="章节"></select>
+    </div>
+
+    <div id="empty" class="empty" hidden>
+      <div class="empty-icon">✓</div>
+      <h2 id="emptyTitle">这一组暂时没有题</h2>
+      <p id="emptyText">换个章节或模式试试。</p>
+      <button id="emptyReset" class="ghost-btn">回到顺序模式</button>
+    </div>
+
+    <article id="card" class="card" hidden>
+      <div class="card-meta">
+        <span id="metaSubject" class="chip"></span>
+        <span id="metaChapter" class="meta-chapter"></span>
+        <span id="metaId" class="meta-id"></span>
+        <span id="metaBox" class="box-badge"></span>
+        <button id="starBtn" class="star" title="收藏（S）" aria-label="收藏本题">☆</button>
+      </div>
+
+      <div id="question" class="question"></div>
+
+      <div id="answerWrap" class="answer-wrap" hidden>
+        <div class="answer-label"><span>答案</span><i></i></div>
+        <div id="answer" class="answer"></div>
+      </div>
+
+      <div class="actions">
+        <button id="revealBtn" class="reveal-btn">
+          <span>显示答案</span><kbd>空格</kbd>
+        </button>
+        <div id="gradeBar" class="grade-bar" hidden>
+          <button class="grade bad" data-grade="0"><span>不会</span><kbd>1</kbd></button>
+          <button class="grade mid" data-grade="1"><span>模糊</span><kbd>2</kbd></button>
+          <button class="grade good" data-grade="2"><span>会了</span><kbd>3</kbd></button>
+        </div>
+      </div>
+    </article>
+
+    <div class="pager">
+      <button id="prevBtn" class="pager-btn">← 上一题</button>
+      <div class="counter"><b id="counterNow">0</b><span>/</span><em id="counterAll">0</em></div>
+      <button id="nextBtn" class="pager-btn">下一题 →</button>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>332 题 · 答案与题单按编号对应 · 已按核对结果修订</span>
+  <span>进度只保存在本机浏览器；换设备请用「导出 / 导入」。</span>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="data/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

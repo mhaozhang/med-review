@@ -1,0 +1,19 @@
+{
+  "name": "医考记忆站 · 生理/生化/中药/内经",
+  "short_name": "医考记忆站",
+  "description": "332 道重点题的遮答案自测、随机抽题、错题本与间隔复习。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f3ec",
+  "theme_color": "#0f766e",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
